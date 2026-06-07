@@ -28,6 +28,7 @@ main() {
     [ "$(id -u)" = 0 ] || err Script needs to be run as root
     mount "$1"
     log starting chroot
+    cp /etc/resolv.conf $1/etc/resolv.conf
     chroot "$1" /usr/bin/env -i PS1="(chroot) $PS1" HOME=/root TERM="$TERM" SHELL=/bin/sh USER=root LOGNAME=root CFLAGS="-O3 -march=native -pipe" CXXFLAGS="-O3 -march=native -pipe" MAKEFLAGS="-j$(nproc)" /bin/sh -l
     umount "$1"
 }
