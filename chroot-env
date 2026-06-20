@@ -12,14 +12,14 @@ err() {
 
 mount() {
     log mounting virtual directories
-    command mount --bind /dev "$1/dev"
-    command mount --bind /proc "$1/proc"
-    command mount --bind /sys "$1/sys"
-    command mount --bind /dev/pts "$1/dev/pts"
-    command mount --bind /dev/shm "$1/dev/shm"
-    command mount --bind /run "$1/run"
+    command mount --bind /dev "$1/dev" || err Mounting /dev failed
+    command mount --bind /proc "$1/proc" || err Mounting /proc failed
+    command mount --bind /sys "$1/sys" || err Mounting /dsys failed
+    command mount --bind /dev/pts "$1/dev/pts" || err Mounting /dev/pts failed
+    command mount --bind /dev/shm "$1/dev/shm" || err Mounting /dev/shm failed
+    command mount --bind /run "$1/run" || err Mounting /run failed
     command mount --bind /sys/firmware/efi/efivars "$1/sys/firmware/efi/efivars" 2>/dev/null
-    command mount --bind /tmp "$1/tmp"
+    command mount --bind /tmp "$1/tmp" || err Mounting /tmp failed
 }
 
 main() {
@@ -28,21 +28,21 @@ main() {
     [ "$(id -u)" = 0 ] || err Script needs to be run as root
     mount "$1"
     log starting chroot
-    cp /etc/resolv.conf $1/etc/resolv.conf
+    cp /etc/resolv.conf $1/etc/resolv.conf || log Copying /etc/resolv.conf failed
     chroot "$1" /usr/bin/env -i PS1="(chroot) $PS1" HOME=/root TERM="$TERM" SHELL=/bin/sh USER=root LOGNAME=root CFLAGS="-O3 -march=native -pipe" CXXFLAGS="-O3 -march=native -pipe" MAKEFLAGS="-j$(nproc)" /bin/sh -l
     umount "$1"
 }
 
 umount() {
     log unmounting virtual directories
-    command umount "$1/dev" 2>/dev/null
-    command umount "$1/proc" 2>/dev/null
-    command umount "$1/sys" 2>/dev/null
-    command umount "$1/dev/pts" 2>/dev/null
-    command umount "$1/dev/shm" 2>/dev/null
-    command umount "$1/run" 2>/dev/null
-    command umount "$1/sys/firmware/efi/efivars" 2>/dev/null
     command umount "$1/tmp" 2>/dev/null
+    command umount "$1/sys/firmware/efi/efivars" 2>/dev/null
+    command umount "$1/run" 2>/dev/null
+    command umount "$1/dev/shm" 2>/dev/null
+    command umount "$1/dev/pts" 2>/dev/null
+    command umount "$1/sys" 2>/dev/null
+    command umount "$1/proc" 2>/dev/null
+    command umount "$1/dev" 2>/dev/null
 }
 
 main "$1"
